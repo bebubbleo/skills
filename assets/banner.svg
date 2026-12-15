@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  <circle cx="1080" cy="60" r="180" fill="none" stroke="#f97316" stroke-width="3" opacity="0.35"/>
+  <circle cx="1150" cy="280" r="110" fill="none" stroke="#f97316" stroke-width="3" opacity="0.25"/>
+  <circle cx="120" cy="160" r="46" fill="none" stroke="#f97316" stroke-width="10"/>
+  <circle cx="120" cy="160" r="14" fill="#f97316"/>
+  <text x="210" y="152" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+        font-size="72" font-weight="700" fill="#ffffff">skills</text>
+  <text x="214" y="212" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif"
+        font-size="30" fill="#c9d1d9">自包含的 Agent 技能 · 能程序化的，先落程序</text>
+</svg>
