@@ -19,7 +19,7 @@ CHECKS = [
     ("quickstart", "快速开始/安装", lambda t: bool(re.search(r"(quick ?start|getting started|install|安装|快速开始)", t, re.I))),
     ("code_block", "可复制的代码块", lambda t: t.count("```") >= 2),
     ("usage", "使用说明", lambda t: bool(re.search(r"(usage|使用|用法|commands|命令)", t, re.I))),
-    ("license", "许可证", lambda t: bool(re.search(r"(license|许可证|MIT|Apache)", t, re.I))),
+    ("license", "许可证", lambda t: bool(re.search(r"(\bMIT\b|\bApache\b|license|许可证)", t, re.I))),
     ("multilingual", "多语种切换链接", lambda t: bool(re.search(r"README\.[a-z]{2}(-[A-Z]{2})?\.md", t))),
 ]
 
