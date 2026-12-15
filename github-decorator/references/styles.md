@@ -73,3 +73,17 @@
 选哪种的判断：开发者工具 → code-window 或真实截图；大众/创意 →
 AI 生图或图库；企业/库 → 程序生成极简。用户没想法时按这个推荐，
 并给预览图让他确认再定稿。
+
+## 代码画图封面（draw_banner.py）
+
+第四种封面来源：用 SVG 代码画插画。布局 × 配色两维自由组合：
+
+- 布局：iso 等距积木 / orbit 轨道节点 / glass 玻璃卡片 / waves 波浪气泡 /
+  bauhaus 包豪斯几何 / aurora 极光带 / topo 等高线 / pixels 像素矩阵
+- 配色：orange / ink / forest / sunset / grape / mono / candy / night，
+  每套含背景、前景、强调、辅助、柔和五色，标题与装饰全部跟随
+- 随机元素带种子，换种子换一张；SVG 是源文件，GitHub 原生渲染，
+  也可 --png 出 2x 图
+
+选型：模块/拼装感 → iso；生态/网络感 → orbit；产品清单感 → glass；
+数据/地理 → topo；极客像素 → pixels；深色高级 → aurora+night。

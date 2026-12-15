@@ -16,7 +16,7 @@ description: Decorate a GitHub repository README so visitors immediately see a p
    项目给谁看？有没有品牌色/Logo？想要什么感觉？
    给 2–3 套候选让他挑并说清适合什么；他说「你定」就按 styles.md 的
    项目类型映射直接选。有品牌色时用 `--accent` 换强调色，骨架不变。
-   再问封面来源（styles.md「封面来源」）：程序生成 SVG / AI 生图 /
+   再问封面来源（styles.md「封面来源」）：程序生成 SVG / 代码画图（draw_banner.py 布局×配色）/ AI 生图 /
    图库图片（Pixabay、Pexels、Unsplash）。纯文字封面容易没特色，
    开发者项目优先 code-window（标题+代码窗口）或真实截图。
 1. **审计**：先跑检查脚本，看现有 README 缺什么、有什么问题。
