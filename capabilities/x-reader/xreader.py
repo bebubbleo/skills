@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 
 API_BASE = "https://api.fxtwitter.com"
-USER_AGENT = "bebubble-toolkit/x-reader 0.1"
+USER_AGENT = "agent-kit/x-reader 0.1"
 TIMEOUT = 20
 
 STATUS_URL_RE = re.compile(

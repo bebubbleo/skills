@@ -1,4 +1,4 @@
-# bebubble-toolkit
+# agent-kit
 
 xia 的底层能力仓库。所有可复用的脚本能力收在这里，一处维护、到处引用：
 换电脑、换 Agent、换项目，clone 下来就能用，不用再一个一个翻找。
@@ -31,8 +31,8 @@ xia 的底层能力仓库。所有可复用的脚本能力收在这里，一处�
 ## 用法
 
 ```bash
-git clone <repo> bebubble-toolkit
-python3 bebubble-toolkit/capabilities/x-reader/xreader.py read https://x.com/jack/status/20
+git clone <repo> agent-kit
+python3 agent-kit/capabilities/x-reader/xreader.py read https://x.com/jack/status/20
 ```
 
 其他代码引用能力时，直接调 CLI 拿 `--json` 输出，或 import 脚本里的函数。
