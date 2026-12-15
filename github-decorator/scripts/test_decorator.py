@@ -8,7 +8,7 @@ from readme_audit import audit
 
 class TestBanner(unittest.TestCase):
     def test_escapes_and_contains(self):
-        svg = make_banner("a<b", "tag & line", "#000", "#111", "#f97316")
+        svg = make_banner("a<b", "tag & line", "dark-tech")
         self.assertIn("a&lt;b", svg)
         self.assertIn("tag &amp; line", svg)
         self.assertTrue(svg.startswith("<svg"))

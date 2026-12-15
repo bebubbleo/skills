@@ -10,6 +10,12 @@ description: Decorate a GitHub repository README so visitors immediately see a p
 
 ## 流程
 
+0. **选风格**：装饰是整套的——封面、徽章、配色一套预设（见
+   `references/styles.md`，六套：minimal / dark-tech / gradient /
+   terminal / playful / corporate）。先问用户三个问题，有现成答案不重复问：
+   项目给谁看？有没有品牌色/Logo？想要什么感觉？
+   给 2–3 套候选让他挑并说清适合什么；他说「你定」就按 styles.md 的
+   项目类型映射直接选。有品牌色时用 `--accent` 换强调色，骨架不变。
 1. **审计**：先跑检查脚本，看现有 README 缺什么、有什么问题。
    ```bash
    python3 <skill>/scripts/readme_audit.py <repo>/README.md
@@ -18,12 +24,14 @@ description: Decorate a GitHub repository README so visitors immediately see a p
    每个功能都必须真实存在；不编造 star 数、许可证、支持平台。
 3. **定结构**：按 `references/checklist.md` 的解剖图选块。小项目用精简版
    （封面+徽章+一句话+快速开始+功能+许可证），大项目加目录/演示/路线图/FAQ。
-4. **生成封面**：用脚本生成 SVG banner（纯程序生成，不依赖图片模型）：
+4. **生成封面**：用脚本按选定风格生成 SVG banner（纯程序生成，不依赖图片模型）：
    ```bash
-   python3 <skill>/scripts/make_banner.py --title <项目名> --tagline "<一句话>" \
-     --out <repo>/assets/banner.svg
+   python3 <skill>/scripts/make_banner.py --list-styles
+   python3 <skill>/scripts/make_banner.py --style dark-tech --title <项目名> \
+     --tagline "<一句话>" --out <repo>/assets/banner.svg
    ```
-   已有品牌色/Logo 时用 `--bg/--accent` 对齐；有真实截图/GIF 时优先用真实演示图。
+   徽章的 `style=` 和 `color=` 跟同一套预设走（脚本会打印配套徽章样式）。
+   有真实截图/GIF 时优先用真实演示图，封面退为辅助。
 5. **重写 README**：套 checklist 的骨架。徽章只放真实的（版本、许可证、
    CI、star）；多语种时主 README 顶部放语言切换行，译文放 `README.<lang>.md`，
    两边互相链接。

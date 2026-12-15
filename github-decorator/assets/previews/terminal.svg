@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0a0a"/>
+      <stop offset="1" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#bg)"/>
+  
+  <text x="96" y="148" font-family="'JetBrains Mono', 'SF Mono', Consolas, monospace" font-size="64" font-weight="700" fill="#33ff66">$ skills<tspan fill="#33ff66">_</tspan></text><text x="100" y="212" font-family="'JetBrains Mono', 'SF Mono', Consolas, monospace" font-size="28" fill="#1f9d4d"># 自包含的 Agent 技能 · 能程序化的，先落程序</text>
+</svg>
