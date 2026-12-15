@@ -18,11 +18,11 @@ xia 的底层能力仓库。每个能力是一个**自包含 skill**：脚本就
 ## 安装
 
 ```bash
-npx skills add <owner>/agent-kit            # 交互选择要装的 skill
-npx skills add <owner>/agent-kit --skill x-reader   # 只装一个
+npx skills add bebubbleo/skills            # 交互选择要装的 skill
+npx skills add bebubbleo/skills --skill x-reader   # 只装一个
 ```
 
-本地开发时也可以从本地路径装：`npx skills add ./agent-kit --skill x-reader`。
+本地开发时也可以从本地路径装：`npx skills add ./skills --skill x-reader`。
 
 ## Skill 清单
 

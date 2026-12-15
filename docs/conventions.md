@@ -33,5 +33,5 @@ SKILL.md 里的命令用 `<skill>/scripts/<name>.py` 指脚本，
 
 1. 在 `skills/` 下建目录，按上面结构写 SKILL.md + 脚本 + README + 测试
 2. 跑通离线测试 + 一次真实调用
-3. 用 `npx skills add ./agent-kit --skill <name>` 验证能单独装上并运行
+3. 用 `npx skills add ./skills --skill <name>` 验证能单独装上并运行
 4. 根 README 清单加一行
