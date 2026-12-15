@@ -14,6 +14,7 @@
 ## 命令
 
 ```bash
+python3 xreader.py inspect <链接> --count 20              # 一次拿全：内容/数据/作者/资料/评论/趋势
 python3 xreader.py read https://x.com/jack/status/20     # 读一条帖
 python3 xreader.py replies <链接或id> --count 20          # 帖 + 评论
 python3 xreader.py timeline elonmusk --count 10           # 账号时间线

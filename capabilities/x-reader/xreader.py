@@ -82,6 +82,24 @@ def fetch(path, params=None):
     return data
 
 
+def extract_article(s):
+    """X Article long-form content, when the status carries one."""
+    article = s.get("article")
+    if not isinstance(article, dict):
+        return None
+    blocks = []
+    content = article.get("content") or {}
+    for block in content.get("blocks", []) if isinstance(content, dict) else []:
+        text = block.get("text") if isinstance(block, dict) else None
+        if text:
+            blocks.append(text)
+    return {
+        "title": article.get("title"),
+        "preview": article.get("preview_text"),
+        "text": "\n\n".join(blocks) or None,
+    }
+
+
 def normalize_status(s):
     author = s.get("author") or {}
     media = s.get("media") or {}
@@ -92,10 +110,12 @@ def normalize_status(s):
         "author_name": author.get("name"),
         "created_at": s.get("created_at"),
         "text": s.get("text", ""),
+        "article": extract_article(s),
         "likes": s.get("likes"),
         "reposts": s.get("retweets", s.get("reposts")),
         "replies": s.get("replies"),
         "quotes": s.get("quotes"),
+        "bookmarks": s.get("bookmarks"),
         "views": s.get("views"),
         "photos": [p.get("url") for p in media.get("photos", []) if p.get("url")],
         "videos": [v.get("url") for v in media.get("videos", []) if v.get("url")],
@@ -175,6 +195,84 @@ def cmd_trending(args):
     return {"trends": trends}, md
 
 
+def cmd_inspect(args):
+    """One link -> content, metrics, author, author profile, comments, trending."""
+    sid = parse_status_id(args.target)
+    conv = fetch(f"/2/conversation/{sid}", {"count": args.count})
+    status = normalize_status(conv["status"])
+    comments = [normalize_status(r) for r in conv.get("replies", [])]
+
+    profile = None
+    profile_error = None
+    try:
+        u = fetch(f"/{status['author']}")["user"]
+        profile = {
+            "handle": u.get("screen_name"),
+            "name": u.get("name"),
+            "description": u.get("description", ""),
+            "followers": u.get("followers"),
+            "following": u.get("following"),
+            "posts": u.get("tweets"),
+            "url": u.get("url"),
+        }
+    except ChannelError as e:
+        profile_error = str(e)
+
+    trends = []
+    trends_error = None
+    try:
+        data = fetch("/2/trends")
+        trends = [
+            {"name": t.get("name"), "context": t.get("context")}
+            for t in data.get("trends", [])
+        ][:10]
+    except ChannelError as e:
+        trends_error = str(e)
+
+    result = {
+        "content": {
+            "text": status["text"],
+            "article": status["article"],
+            "photos": status["photos"],
+            "videos": status["videos"],
+            "url": status["url"],
+            "created_at": status["created_at"],
+        },
+        "metrics": {
+            k: status[k]
+            for k in ("likes", "reposts", "replies", "quotes", "bookmarks", "views")
+        },
+        "author": {"handle": status["author"], "name": status["author_name"]},
+        "author_profile": profile,
+        "author_profile_error": profile_error,
+        "comments": comments,
+        "trending": trends,
+        "trending_error": trends_error,
+    }
+
+    md = [format_status(status)]
+    if status["article"]:
+        md += ["", f"## 文章：{status['article']['title'] or ''}"]
+        md.append(status["article"]["text"] or status["article"]["preview"] or "(正文未取到)")
+    md += ["", "## 作者资料"]
+    if profile:
+        md.append(
+            f"{profile['name']} (@{profile['handle']}) "
+            f"followers={profile['followers']} following={profile['following']} posts={profile['posts']}\n"
+            f"{profile['description']}"
+        )
+    else:
+        md.append(f"(资料通道失败：{profile_error})")
+    md += ["", f"## 评论 ({len(comments)})"]
+    md += ["\n\n".join(format_status(c) for c in comments) or "(无)"]
+    md += ["", "## 当前趋势"]
+    if trends:
+        md += ["\n".join(f"- {t['name']} ({t['context']})" for t in trends)]
+    else:
+        md.append(f"(趋势通道失败：{trends_error})")
+    return result, "\n".join(md)
+
+
 def cmd_search(args):
     # FxEmbed search is a shallow index and frequently 503s upstream;
     # surface that honestly instead of pretending to be a full search.
@@ -210,6 +308,14 @@ def main(argv=None):
     p = sub.add_parser("trending", help="current trending topics")
     p.add_argument("--count", type=int, default=20)
     p.set_defaults(func=cmd_trending)
+
+    p = sub.add_parser(
+        "inspect",
+        help="one link -> content, metrics, author, profile, comments, trending",
+    )
+    p.add_argument("target")
+    p.add_argument("--count", type=int, default=20, help="comments to fetch")
+    p.set_defaults(func=cmd_inspect)
 
     p = sub.add_parser("search", help="keyword search (shallow index, may 503)")
     p.add_argument("query")

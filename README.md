@@ -20,7 +20,8 @@ xia 的底层能力仓库。所有可复用的脚本能力收在这里，一处�
 
 | 能力 | 目录 | 说明 | 状态 |
 | --- | --- | --- | --- |
-| X 信息读取 | `capabilities/x-reader` | 免登录读 X 帖子/评论/时间线/趋势（FxEmbed 通道） | 可用 |
+| X 信息读取 | `capabilities/x-reader` | 免登录读 X 帖子/评论/时间线/趋势（FxEmbed 通道）；`inspect` 一次拿全内容/数据/作者/资料/评论/趋势 | 可用 |
+| YouTube 读取 | `capabilities/youtube-reader` | 给链接拿视频文件/频道信息/数据/评论（yt-dlp 通道） | 可用 |
 | 视频渲染 | 待迁移 | HyperFrames HTML→MP4（现位于 `~/workspace/hyperframes-test`） | 规划 |
 | 播客切片 | 待迁移 | AutoClip 封装（现位于 `~/workspace/tools/autoclip-test`） | 规划 |
 | 社交卡片 | 待迁移 | guizang-social-card 渲染流程 | 规划 |
