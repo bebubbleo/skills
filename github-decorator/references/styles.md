@@ -99,3 +99,15 @@ AI 生图或图库；企业/库 → 程序生成极简。用户没想法时按�
   可动画、可换装，成本极低、辨识度极高。
 - 封面练习示例在 assets/previews/famous/（ollama/vite/excalidraw/deno
   风格练习，非官方图）。
+
+## 多模板架构（draw_banner.py）
+
+风格差异化来自**构图模板**，不是换颜色。三个维度：
+模板（构图）× 配色（8 套）× 图案（split 模板内 9 种 motif）。
+
+模板：split 左右分栏 / centered 居中 masthead / hero 全幅渐变 /
+poster 海报大字 / terminal 终端窗口 / bento 卡片网格 / diagonal 对角切分 /
+retro 像素街机 / swiss 瑞士网格 / neon 霓虹光晕。
+同一配色下十个模板必须看起来像十个产品；选模板先看项目气质：
+库/文档 → centered/swiss；产品发布 → hero/poster；CLI → terminal/retro；
+功能清单型 → bento；品牌强 → diagonal/neon。

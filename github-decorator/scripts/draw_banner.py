@@ -303,6 +303,7 @@ def to_png(svg: str, out: Path):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--template", default="split", choices=sorted(TEMPLATES))
     ap.add_argument("--layout", default="iso", choices=sorted(LAYOUTS))
     ap.add_argument("--palette", default="orange", choices=sorted(PALETTES))
     ap.add_argument("--title", default="skills")
@@ -313,11 +314,12 @@ def main() -> int:
     ap.add_argument("--png")
     args = ap.parse_args()
     if args.list:
-        print("layouts:", ", ".join(sorted(LAYOUTS)))
+        print("templates:", ", ".join(sorted(TEMPLATES)))
+        print("layouts (split motif):", ", ".join(sorted(LAYOUTS)))
         print("palettes:", ", ".join(sorted(PALETTES)))
         return 0
     items = [s.strip() for s in args.items.split(",") if s.strip()]
-    svg = draw(args.title, args.tagline, args.layout, args.palette, items, args.seed)
+    svg = draw_template(args.title, args.tagline, args.template, args.palette, items, args.layout, args.seed)
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -331,6 +333,174 @@ def main() -> int:
     if not args.out and not args.png:
         print(svg)
     return 0
+
+
+
+
+# ---------------------------------------------------------------------------
+# Templates: composition first. A template decides WHERE things go;
+# palette decides colors; layout/motif decides the artwork inside.
+# Same palette across templates must look like different products.
+# ---------------------------------------------------------------------------
+
+def _bg(p):
+    return (f'<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{p.bg}"/><stop offset="1" stop-color="{p.bg2}"/>'
+            f'</linearGradient></defs><rect width="{W}" height="{H}" fill="url(#bg)"/>')
+
+
+def _tag_lines(p, tagline, x, y, size=28, anchor="start", color=None):
+    parts = [s.strip() for s in tagline.split("·") if s.strip()]
+    return "".join(
+        f'<text x="{x}" y="{y + i * (size + 12)}" text-anchor="{anchor}" '
+        f'font-family="{FONT}" font-size="{size}" fill="{color or p.sub}">'
+        f'{html.escape(s)}</text>' for i, s in enumerate(parts[:2]))
+
+
+def tpl_split(p, title, tagline, items, layout, rng):
+    return _bg(p) + LAYOUTS[layout](p, items, rng) + title_block(p, title, tagline)
+
+
+def tpl_centered(p, title, tagline, items, layout, rng):
+    cx = W // 2
+    return (_bg(p)
+            + f'<circle cx="{cx}" cy="86" r="40" fill="none" stroke="{p.accent}" stroke-width="9"/>'
+            + f'<circle cx="{cx}" cy="86" r="12" fill="{p.accent}"/>'
+            + f'<text x="{cx}" y="196" text-anchor="middle" font-family="{FONT}" '
+              f'font-size="64" font-weight="700" fill="{p.fg}">{html.escape(title)}</text>'
+            + _tag_lines(p, tagline, cx, 240, 24, "middle")
+            + f'<rect x="{cx-60}" y="288" width="120" height="5" fill="{p.accent}"/>')
+
+
+def tpl_hero(p, title, tagline, items, layout, rng):
+    art = LAYOUTS["orbit"](p, items, rng)
+    return (f'<defs><linearGradient id="hero" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{shade(p.accent, .75)}"/>'
+            f'<stop offset="1" stop-color="{p.accent2}"/></linearGradient></defs>'
+            f'<rect width="{W}" height="{H}" fill="url(#hero)"/>'
+            f'<circle cx="1120" cy="-40" r="220" fill="#ffffff" opacity=".14"/>'
+            f'<circle cx="980" cy="330" r="160" fill="#000000" opacity=".12"/>'
+            + art
+            + f'<text x="72" y="178" font-family="{FONT}" font-size="96" '
+              f'font-weight="800" fill="#ffffff">{html.escape(title)}</text>'
+            + _tag_lines(p, tagline, 76, 228, 28, color="#ffffff")
+            + f'<rect x="76" y="282" width="120" height="6" fill="#ffffff"/>')
+
+
+def tpl_poster(p, title, tagline, items, layout, rng):
+    big = html.escape(title.upper())
+    return (_bg(p)
+            + f'<rect x="0" y="0" width="26" height="{H}" fill="{p.accent}"/>'
+            + f'<text x="64" y="118" font-family="{MONO}" font-size="19" '
+              f'letter-spacing="6" fill="{p.accent}">OPEN SOURCE</text>'
+            + f'<text x="58" y="238" font-family="{FONT}" font-size="138" '
+              f'font-weight="900" letter-spacing="-2" fill="{p.fg}">{big}</text>'
+            + f'<text x="1216" y="292" text-anchor="end" font-family="{FONT}" '
+              f'font-size="24" fill="{p.sub}">{html.escape(tagline.replace("·", "—"))}</text>'
+            + f'<circle cx="1160" cy="84" r="46" fill="none" stroke="{p.accent}" stroke-width="9"/>')
+
+
+def tpl_terminal(p, title, tagline, items, layout, rng):
+    lines = [f"$ npx skills add {title}"] + [f"✓ {it}" for it in items[:3]] \
+        or [f"$ {title}"]
+    body = []
+    for i, line in enumerate(lines[:5]):
+        y = 128 + i * 36
+        color = "#3fb950" if line.startswith("✓") else "#e6edf3"
+        body.append(f'<text x="372" y="{y}" font-family="{MONO}" font-size="22" '
+                    f'fill="{color}">{html.escape(line)}</text>')
+    dots = "".join(f'<circle cx="{372 + i * 26}" cy="84" r="7" fill="{c}"/>'
+                   for i, c in enumerate(("#ff5f57", "#febc2e", "#28c840")))
+    return (f'<defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{p.accent}"/>'
+            f'<stop offset="1" stop-color="{p.accent2}"/></linearGradient></defs>'
+            f'<rect width="{W}" height="{H}" fill="url(#tg)"/>'
+            f'<rect x="330" y="46" width="620" height="228" rx="16" fill="#0d1117"/>'
+            + dots + "".join(body)
+            + f'<text x="{W//2}" y="306" text-anchor="middle" font-family="{FONT}" '
+              f'font-size="21" font-weight="600" fill="#ffffff">'
+              f'{html.escape(title)} — {html.escape(tagline.replace("·", " "))}</text>')
+
+
+def tpl_bento(p, title, tagline, items, layout, rng):
+    cards = []
+    spots = [(700, 36, 250, 118), (966, 36, 250, 118), (700, 170, 250, 118),
+             (966, 170, 250, 118)]
+    labels = (items + ["docs", "examples", "community", "roadmap"])[:4]
+    for i, (x, y, w, h) in enumerate(spots):
+        fill = p.accent if i == 0 else p.soft
+        fg = "#ffffff" if i == 0 else p.fg
+        cards.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="{fill}"/>'
+                     f'<circle cx="{x+36}" cy="{y+38}" r="13" fill="none" '
+                     f'stroke="{fg}" stroke-width="5"/>'
+                     f'<text x="{x+24}" y="{y+92}" font-family="{MONO}" font-size="19" '
+                     f'font-weight="700" fill="{fg}">{html.escape(labels[i])}</text>')
+    return _bg(p) + "".join(cards) + title_block(p, title, tagline)
+
+
+def tpl_diagonal(p, title, tagline, items, layout, rng):
+    return (_bg(p)
+            + f'<polygon points="640,0 1280,0 1280,320 880,320" fill="{p.accent}"/>'
+            + f'<polygon points="640,0 700,0 940,320 880,320" fill="{p.accent2}" opacity=".55"/>'
+            + f'<circle cx="1050" cy="160" r="86" fill="none" stroke="#ffffff" stroke-width="10" opacity=".9"/>'
+            + f'<circle cx="1050" cy="160" r="26" fill="#ffffff"/>'
+            + title_block(p, title, tagline))
+
+
+def tpl_retro(p, title, tagline, items, layout, rng):
+    stars = "".join(f'<rect x="{rng.randint(0,1260)}" y="{rng.randint(10,220)}" '
+                    f'width="6" height="6" fill="{p.soft}"/>'
+                    for _ in range(40))
+    ground = "".join(f'<rect x="{i*40}" y="284" width="32" height="10" '
+                     f'fill="{p.accent if i % 2 else p.accent2}"/>'
+                     for i in range(32))
+    mascot = layout_pixel(P("night"), items, rng)
+    return (f'<rect width="{W}" height="{H}" fill="#0d1117"/>' + stars + ground
+            + mascot
+            + f'<text x="72" y="140" font-family="{MONO}" font-size="72" '
+              f'font-weight="700" fill="#ffffff">{html.escape(title)}</text>'
+            + _tag_lines(p, tagline, 76, 192, 26, color="#c9d1d9")
+            + f'<text x="76" y="262" font-family="{MONO}" font-size="18" '
+              f'fill="{p.accent}">▶ PRESS START</text>')
+
+
+def tpl_swiss(p, title, tagline, items, layout, rng):
+    grid = "".join(f'<line x1="{x}" y1="0" x2="{x}" y2="{H}" stroke="{p.soft}" stroke-width="1"/>'
+                   for x in range(0, W + 1, 160))
+    grid += "".join(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{p.soft}" stroke-width="1"/>'
+                    for y in range(0, H + 1, 80))
+    return (_bg(p) + grid
+            + f'<rect x="800" y="80" width="160" height="160" fill="{p.accent}"/>'
+            + f'<circle cx="1040" cy="160" r="80" fill="{p.fg}"/>'
+            + f'<text x="64" y="84" font-family="{MONO}" font-size="18" fill="{p.sub}">01 / README</text>'
+            + f'<text x="60" y="210" font-family="{FONT}" font-size="92" '
+              f'font-weight="800" fill="{p.fg}">{html.escape(title)}</text>'
+            + _tag_lines(p, tagline, 64, 254, 23))
+
+
+def tpl_neon(p, title, tagline, items, layout, rng):
+    glow = "".join(f'<circle cx="1000" cy="160" r="{r}" fill="none" '
+                   f'stroke="{p.accent}" stroke-width="{w}" opacity="{op}"/>'
+                   for r, w, op in [(120, 26, .12), (104, 14, .25), (92, 6, .95)])
+    return (f'<rect width="{W}" height="{H}" fill="#05070d"/>' + glow
+            + f'<circle cx="1000" cy="160" r="20" fill="{p.accent}"/>'
+            + f'<text x="72" y="158" font-family="{FONT}" font-size="84" '
+              f'font-weight="800" fill="#ffffff">{html.escape(title)}</text>'
+            + _tag_lines(p, tagline, 76, 208, 27, color="#9fb3c8")
+            + f'<rect x="76" y="262" width="120" height="5" fill="{p.accent}"/>')
+
+
+TEMPLATES = {"split": tpl_split, "centered": tpl_centered, "hero": tpl_hero,
+             "poster": tpl_poster, "terminal": tpl_terminal, "bento": tpl_bento,
+             "diagonal": tpl_diagonal, "retro": tpl_retro, "swiss": tpl_swiss,
+             "neon": tpl_neon}
+
+
+def draw_template(title, tagline, template, palette, items, layout="iso", seed=7):
+    p = P(palette)
+    rng = random.Random(seed)
+    body = TEMPLATES[template](p, title, tagline, items, layout, rng)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">{body}</svg>'
 
 
 if __name__ == "__main__":
