@@ -1,10 +1,10 @@
 # Skill 目录规范
 
-每个能力 = `skills/<name>/` 一个**自包含**目录，可被 `npx skills add`
+每个能力 = `<name>/` 一个**自包含**目录，可被 `npx skills add`
 单独安装，不依赖仓库其他部分：
 
 ```
-skills/<name>/
+<name>/
   SKILL.md          # frontmatter（name + description 写清触发场景）
                     # + 路由表（意图 → 命令）+ 规矩
   scripts/
@@ -31,7 +31,7 @@ SKILL.md 里的命令用 `<skill>/scripts/<name>.py` 指脚本，
 
 ## 新增 skill 的流程
 
-1. 在 `skills/` 下建目录，按上面结构写 SKILL.md + 脚本 + README + 测试
+1. 在仓库根目录建 `<name>/` 目录，按上面结构写 SKILL.md + 脚本 + README + 测试
 2. 跑通离线测试 + 一次真实调用
 3. 用 `npx skills add ./skills --skill <name>` 验证能单独装上并运行
 4. 根 README 清单加一行
