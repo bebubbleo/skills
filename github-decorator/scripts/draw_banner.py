@@ -49,12 +49,34 @@ class P:
          self.accent, self.accent2, self.soft) = PALETTES[name]
 
 
+def fit_size(text: str, base: float, max_width: float, mono: bool = False) -> float:
+    """Shrink a font size so text fits max_width. Estimates glyph widths:
+    CJK = 1em, mono = 0.6em, latin varies. Prevents long titles running
+    off-canvas or into the artwork -- the failure mode of fixed sizes."""
+    def w(ch):
+        if ord(ch) >= 0x2E80:
+            return 1.0
+        if mono:
+            return 0.62
+        if ch == " ":
+            return 0.32
+        if ch.isupper() or ch.isdigit():
+            return 0.72
+        if ch in "iljtf.,:;|'":
+            return 0.34
+        if ch in "mwMW":
+            return 0.92
+        return 0.58
+    est = sum(w(c) for c in text) * base
+    return base if est <= max_width else max(26.0, base * max_width / est)
+
+
 def title_block(p: P, title: str, tagline: str) -> str:
     parts = [s.strip() for s in tagline.split("·") if s.strip()]
     lines = "".join(
         f'<text x="76" y="{202 + i * 40}" font-family="{FONT}" font-size="28" '
         f'fill="{p.sub}">{html.escape(s)}</text>' for i, s in enumerate(parts[:2]))
-    return (f'<text x="72" y="150" font-family="{FONT}" font-size="76" '
+    return (f'<text x="72" y="150" font-family="{FONT}" font-size="{fit_size(title, 76, 590):.0f}" '
             f'font-weight="700" fill="{p.fg}">{html.escape(title)}</text>'
             + lines
             + f'<rect x="76" y="268" width="120" height="6" fill="{p.accent}"/>')
@@ -310,6 +332,7 @@ def main() -> int:
     ap.add_argument("--tagline", default="")
     ap.add_argument("--items", default="", help="comma-separated labels (orbit/glass)")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--command", default="", help="terminal template: first line, e.g. '$ npx skills add x'")
     ap.add_argument("--out")
     ap.add_argument("--png")
     args = ap.parse_args()
@@ -319,7 +342,7 @@ def main() -> int:
         print("palettes:", ", ".join(sorted(PALETTES)))
         return 0
     items = [s.strip() for s in args.items.split(",") if s.strip()]
-    svg = draw_template(args.title, args.tagline, args.template, args.palette, items, args.layout, args.seed)
+    svg = draw_template(args.title, args.tagline, args.template, args.palette, items, args.layout, args.seed, args.command)
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -367,7 +390,7 @@ def tpl_centered(p, title, tagline, items, layout, rng):
             + f'<circle cx="{cx}" cy="86" r="40" fill="none" stroke="{p.accent}" stroke-width="9"/>'
             + f'<circle cx="{cx}" cy="86" r="12" fill="{p.accent}"/>'
             + f'<text x="{cx}" y="196" text-anchor="middle" font-family="{FONT}" '
-              f'font-size="64" font-weight="700" fill="{p.fg}">{html.escape(title)}</text>'
+              f'font-size="{fit_size(title, 64, 1120):.0f}" font-weight="700" fill="{p.fg}">{html.escape(title)}</text>'
             + _tag_lines(p, tagline, cx, 240, 24, "middle")
             + f'<rect x="{cx-60}" y="288" width="120" height="5" fill="{p.accent}"/>')
 
@@ -381,7 +404,7 @@ def tpl_hero(p, title, tagline, items, layout, rng):
             f'<circle cx="1120" cy="-40" r="220" fill="#ffffff" opacity=".14"/>'
             f'<circle cx="980" cy="330" r="160" fill="#000000" opacity=".12"/>'
             + art
-            + f'<text x="72" y="178" font-family="{FONT}" font-size="96" '
+            + f'<text x="72" y="178" font-family="{FONT}" font-size="{fit_size(title, 96, 780):.0f}" '
               f'font-weight="800" fill="#ffffff">{html.escape(title)}</text>'
             + _tag_lines(p, tagline, 76, 228, 28, color="#ffffff")
             + f'<rect x="76" y="282" width="120" height="6" fill="#ffffff"/>')
@@ -391,18 +414,18 @@ def tpl_poster(p, title, tagline, items, layout, rng):
     big = html.escape(title.upper())
     return (_bg(p)
             + f'<rect x="0" y="0" width="26" height="{H}" fill="{p.accent}"/>'
-            + f'<text x="64" y="118" font-family="{MONO}" font-size="19" '
+            + f'<text x="64" y="70" font-family="{MONO}" font-size="19" '
               f'letter-spacing="6" fill="{p.accent}">OPEN SOURCE</text>'
-            + f'<text x="58" y="238" font-family="{FONT}" font-size="138" '
+            + f'<text x="58" y="248" font-family="{FONT}" font-size="{fit_size(title.upper(), 138, 1120):.0f}" '
               f'font-weight="900" letter-spacing="-2" fill="{p.fg}">{big}</text>'
             + f'<text x="1216" y="292" text-anchor="end" font-family="{FONT}" '
               f'font-size="24" fill="{p.sub}">{html.escape(tagline.replace("·", "—"))}</text>'
             + f'<circle cx="1160" cy="84" r="46" fill="none" stroke="{p.accent}" stroke-width="9"/>')
 
 
-def tpl_terminal(p, title, tagline, items, layout, rng):
-    lines = [f"$ npx skills add {title}"] + [f"✓ {it}" for it in items[:3]] \
-        or [f"$ {title}"]
+def tpl_terminal(p, title, tagline, items, layout, rng, command=""):
+    first = command or f"$ {title} --help"
+    lines = [first] + [f"✓ {it}" for it in items[:3]]
     body = []
     for i, line in enumerate(lines[:5]):
         y = 128 + i * 36
@@ -419,7 +442,7 @@ def tpl_terminal(p, title, tagline, items, layout, rng):
             + dots + "".join(body)
             + f'<text x="{W//2}" y="306" text-anchor="middle" font-family="{FONT}" '
               f'font-size="21" font-weight="600" fill="#ffffff">'
-              f'{html.escape(title)} — {html.escape(tagline.replace("·", " "))}</text>')
+              f'{html.escape(title + (" — " + tagline.replace("·", " ") if tagline else ""))}</text>')
 
 
 def tpl_bento(p, title, tagline, items, layout, rng):
@@ -457,7 +480,7 @@ def tpl_retro(p, title, tagline, items, layout, rng):
     mascot = layout_pixel(P("night"), items, rng)
     return (f'<rect width="{W}" height="{H}" fill="#0d1117"/>' + stars + ground
             + mascot
-            + f'<text x="72" y="140" font-family="{MONO}" font-size="72" '
+            + f'<text x="72" y="140" font-family="{MONO}" font-size="{fit_size(title, 72, 640, mono=True):.0f}" '
               f'font-weight="700" fill="#ffffff">{html.escape(title)}</text>'
             + _tag_lines(p, tagline, 76, 192, 26, color="#c9d1d9")
             + f'<text x="76" y="262" font-family="{MONO}" font-size="18" '
@@ -473,7 +496,7 @@ def tpl_swiss(p, title, tagline, items, layout, rng):
             + f'<rect x="800" y="80" width="160" height="160" fill="{p.accent}"/>'
             + f'<circle cx="1040" cy="160" r="80" fill="{p.fg}"/>'
             + f'<text x="64" y="84" font-family="{MONO}" font-size="18" fill="{p.sub}">01 / README</text>'
-            + f'<text x="60" y="210" font-family="{FONT}" font-size="92" '
+            + f'<text x="60" y="210" font-family="{FONT}" font-size="{fit_size(title, 92, 700):.0f}" '
               f'font-weight="800" fill="{p.fg}">{html.escape(title)}</text>'
             + _tag_lines(p, tagline, 64, 254, 23))
 
@@ -484,7 +507,7 @@ def tpl_neon(p, title, tagline, items, layout, rng):
                    for r, w, op in [(120, 26, .12), (104, 14, .25), (92, 6, .95)])
     return (f'<rect width="{W}" height="{H}" fill="#05070d"/>' + glow
             + f'<circle cx="1000" cy="160" r="20" fill="{p.accent}"/>'
-            + f'<text x="72" y="158" font-family="{FONT}" font-size="84" '
+            + f'<text x="72" y="158" font-family="{FONT}" font-size="{fit_size(title, 84, 760):.0f}" '
               f'font-weight="800" fill="#ffffff">{html.escape(title)}</text>'
             + _tag_lines(p, tagline, 76, 208, 27, color="#9fb3c8")
             + f'<rect x="76" y="262" width="120" height="5" fill="{p.accent}"/>')
@@ -496,10 +519,13 @@ TEMPLATES = {"split": tpl_split, "centered": tpl_centered, "hero": tpl_hero,
              "neon": tpl_neon}
 
 
-def draw_template(title, tagline, template, palette, items, layout="iso", seed=7):
+def draw_template(title, tagline, template, palette, items, layout="iso", seed=7, command=""):
     p = P(palette)
     rng = random.Random(seed)
-    body = TEMPLATES[template](p, title, tagline, items, layout, rng)
+    if template == "terminal":
+        body = tpl_terminal(p, title, tagline, items, layout, rng, command)
+    else:
+        body = TEMPLATES[template](p, title, tagline, items, layout, rng)
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">{body}</svg>'
 
 

@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from draw_banner import draw_template, fit_size
 from make_banner import make_banner
 from readme_audit import audit
 
@@ -12,6 +13,21 @@ class TestBanner(unittest.TestCase):
         self.assertIn("a&lt;b", svg)
         self.assertIn("tag &amp; line", svg)
         self.assertTrue(svg.startswith("<svg"))
+
+
+class TestDrawBanner(unittest.TestCase):
+    def test_long_title_shrinks(self):
+        self.assertLess(fit_size("SuperLongProjectNameHere", 96, 780), 96)
+        self.assertEqual(fit_size("skills", 96, 780), 96)
+        self.assertLess(fit_size("像素小镇大冒险传说", 138, 1120), 138)
+
+    def test_terminal_is_generic(self):
+        svg = draw_template("cli-tool", "", "terminal", "night", ["alpha"])
+        self.assertIn("$ cli-tool --help", svg)
+        self.assertNotIn("npx skills", svg)
+        svg = draw_template("skills", "", "terminal", "night", [],
+                            command="$ npx skills add bebubbleo/skills")
+        self.assertIn("npx skills add", svg)
 
 
 class TestAudit(unittest.TestCase):
