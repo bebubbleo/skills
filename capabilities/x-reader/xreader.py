@@ -25,6 +25,9 @@ TIMEOUT = 20
 STATUS_URL_RE = re.compile(
     r"(?:x\.com|twitter\.com|fxtwitter\.com|fixupx\.com)/[^/]+/status/(\d+)"
 )
+ARTICLE_URL_RE = re.compile(
+    r"(?:x\.com|twitter\.com)/(?:i|[^/]+)/article/(\d+)"
+)
 HANDLE_RE = re.compile(r"^@?([A-Za-z0-9_]{1,15})$")
 
 
@@ -40,6 +43,17 @@ def parse_status_id(value):
     m = STATUS_URL_RE.search(value)
     if m:
         return m.group(1)
+    m = ARTICLE_URL_RE.search(value)
+    if m:
+        # Verified 2026-12-15: FxEmbed cannot resolve a bare article id
+        # (/2/status/<article_id> 404s); the article body rides on the
+        # status that shares it, so ask for that link instead of failing
+        # with a bare parse error.
+        raise ValueError(
+            f"这是 X Article 链接（article id {m.group(1)}），裸 article id "
+            "无法反查到分享它的帖子；请给分享这篇文章的 status 链接"
+            "（x.com/<作者>/status/<id>），正文会一并取回"
+        )
     raise ValueError(f"cannot parse status id from: {value!r}")
 
 
@@ -82,21 +96,58 @@ def fetch(path, params=None):
     return data
 
 
+_BLOCK_PREFIX = {
+    "header-one": "# ",
+    "header-two": "## ",
+    "header-three": "### ",
+    "unordered-list-item": "- ",
+    "ordered-list-item": "1. ",
+    "blockquote": "> ",
+}
+
+
 def extract_article(s):
-    """X Article long-form content, when the status carries one."""
+    """X Article long-form content, when the status carries one.
+
+    Blocks are Draft.js typed; keep headings/lists/quotes as Markdown
+    prefixes so the structure survives. Atomic blocks are embedded
+    media (no text) and are skipped; their URLs ride in media_entities.
+    """
     article = s.get("article")
     if not isinstance(article, dict):
         return None
     blocks = []
     content = article.get("content") or {}
     for block in content.get("blocks", []) if isinstance(content, dict) else []:
-        text = block.get("text") if isinstance(block, dict) else None
-        if text:
-            blocks.append(text)
+        if not isinstance(block, dict):
+            continue
+        text = (block.get("text") or "").strip()
+        if not text:
+            continue
+        blocks.append(_BLOCK_PREFIX.get(block.get("type"), "") + text)
+    media = []
+    entities = list(article.get("media_entities") or [])
+    if isinstance(article.get("cover_media"), dict):
+        entities.append(article["cover_media"])
+    for entity in entities:
+        if not isinstance(entity, dict):
+            continue
+        info = entity.get("media_info") or {}
+        url = (
+            info.get("original_img_url")
+            or entity.get("media_url_https")
+            or entity.get("url")
+        )
+        if url and url not in media:
+            media.append(url)
     return {
+        "id": article.get("id"),
         "title": article.get("title"),
         "preview": article.get("preview_text"),
         "text": "\n\n".join(blocks) or None,
+        "created_at": article.get("created_at"),
+        "modified_at": article.get("modified_at"),
+        "media": media,
     }
 
 
