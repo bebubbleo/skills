@@ -53,6 +53,12 @@ STYLES = {
         "bg": "#0f2a4a", "bg2": "#14365e", "fg": "#ffffff", "sub": "#b8c7db",
         "accent": "#38bdf8", "layout": "bar",
     },
+    "code-window": {
+        "label": "代码窗口", "badge_style": "flat-square",
+        "desc": "白底 + 右侧代码窗口（安装命令+语法高亮）。适合技能/CLI/开发者工具，一眼看懂怎么用。",
+        "bg": "#ffffff", "bg2": "#f6f8fa", "fg": "#1f2328", "sub": "#59636e",
+        "accent": "#f97316", "layout": "code",
+    },
 }
 
 
@@ -64,7 +70,7 @@ def _decoration(s: dict) -> str:
                 f'<circle cx="120" cy="160" r="46" fill="none" stroke="{accent}" stroke-width="10"/>'
                 f'<circle cx="120" cy="160" r="14" fill="{accent}"/>')
     if layout == "line":
-        return f'<rect x="96" y="226" width="120" height="6" fill="{accent}"/>'
+        return f'<rect x="96" y="262" width="120" height="6" fill="{accent}"/>'
     if layout == "blobs":
         return (f'<circle cx="1120" cy="40" r="130" fill="{accent}" opacity="0.55"/>'
                 f'<circle cx="1010" cy="300" r="80" fill="{accent}" opacity="0.35"/>'
@@ -74,8 +80,47 @@ def _decoration(s: dict) -> str:
     return ""
 
 
+def _code_window(s: dict, title: str, code_lines: list[str] | None) -> str:
+    accent = s["accent"]
+    lines = code_lines or [
+        f"$ npx skills add {title}",
+        "✓ installed · ready to use",
+    ]
+    # dot grid backdrop
+    dots = "".join(
+        f'<circle cx="{x}" cy="{y}" r="2" fill="#d0d7de"/>'
+        for x in range(700, 1260, 28) for y in range(24, 300, 28))
+    body = []
+    for i, line in enumerate(lines[:6]):
+        y = 118 + i * 34
+        esc = html.escape(line)
+        if line.startswith("$"):
+            body.append(f'<text x="742" y="{y}" font-family="{MONO}" font-size="21">'
+                        f'<tspan fill="{accent}" font-weight="700">$</tspan>'
+                        f'<tspan fill="#e6edf3">{esc[1:]}</tspan></text>')
+        elif line.startswith("✓"):
+            body.append(f'<text x="742" y="{y}" font-family="{MONO}" font-size="21" '
+                        f'fill="#3fb950">{esc}</text>')
+        elif line.startswith("#"):
+            body.append(f'<text x="742" y="{y}" font-family="{MONO}" font-size="21" '
+                        f'fill="#8b949e">{esc}</text>')
+        else:
+            body.append(f'<text x="742" y="{y}" font-family="{MONO}" font-size="21" '
+                        f'fill="#e6edf3">{esc}</text>')
+    return (
+        dots
+        + '<rect x="706" y="52" width="520" height="216" rx="14" fill="#0d1117"/>'
+        + '<rect x="706" y="52" width="520" height="216" rx="14" fill="none" stroke="#d0d7de"/>'
+        + f'<circle cx="738" cy="82" r="7" fill="#ff5f57"/><circle cx="764" cy="82" r="7" fill="#febc2e"/>'
+        + f'<circle cx="790" cy="82" r="7" fill="#28c840"/>'
+        + f'<rect x="706" y="98" width="520" height="1" fill="#30363d"/>'
+        + "".join(body)
+    )
+
+
 def make_banner(title: str, tagline: str, style: str = "dark-tech",
-                accent: str | None = None) -> str:
+                accent: str | None = None,
+                code_lines: list[str] | None = None) -> str:
     s = dict(STYLES[style])
     if accent:
         s["accent"] = accent
@@ -90,6 +135,15 @@ def make_banner(title: str, tagline: str, style: str = "dark-tech",
                 f'font-weight="700" fill="{s["fg"]}">$ {title_e}<tspan fill="{s["accent"]}">_</tspan></text>'
                 f'<text x="100" y="212" font-family="{MONO}" font-size="28" '
                 f'fill="{s["sub"]}"># {tag_e}</text>')
+    elif s["layout"] == "code":
+        text = (f'<rect x="96" y="262" width="120" height="6" fill="{s["accent"]}"/>'
+                f'<text x="96" y="152" font-family="{FONT}" font-size="72" '
+                f'font-weight="700" fill="{s["fg"]}">{title_e}</text>'
+                + "".join(
+                    f'<text x="100" y="{200 + i * 38}" font-family="{FONT}" '
+                    f'font-size="27" fill="{s["sub"]}">{html.escape(part.strip())}</text>'
+                    for i, part in enumerate(tagline.split("·")))
+                + _code_window(s, title, code_lines))
     else:
         x = 210 if s["layout"] == "ring" else 96
         text = (f'<text x="{x}" y="152" font-family="{FONT}" font-size="72" '
@@ -117,6 +171,7 @@ def main() -> int:
     ap.add_argument("--title")
     ap.add_argument("--tagline", default="")
     ap.add_argument("--accent", help="override accent color, e.g. #f97316")
+    ap.add_argument("--code", action="append", help="code-window line, repeatable ($ cmd / ✓ ok / # comment)")
     ap.add_argument("--out")
     args = ap.parse_args()
     if args.list_styles:
@@ -127,7 +182,7 @@ def main() -> int:
         ap.error("--title and --out are required unless --list-styles")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(make_banner(args.title, args.tagline, args.style, args.accent),
+    out.write_text(make_banner(args.title, args.tagline, args.style, args.accent, args.code),
                    encoding="utf-8")
     print(f"wrote {out} (style={args.style}, badge style: {STYLES[args.style]['badge_style']})")
     return 0
