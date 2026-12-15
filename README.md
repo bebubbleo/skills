@@ -47,12 +47,23 @@ Skill 层不复制逻辑：SKILL.md 只声明什么时候用、调哪条命令�
 真正的执行永远落到 `capabilities/` 的脚本。这就是 program 化的分工——
 模型负责调度和判断，程序负责确定性执行。
 
-## 用法
+## 安装（新机器 / 新 Agent）
+
+skill 依赖仓库里的脚本，所以**装的是整个仓库，不是单个 skill 文件夹**：
 
 ```bash
-git clone <repo> agent-kit
-python3 agent-kit/capabilities/x-reader/xreader.py read https://x.com/jack/status/20
-python3 agent-kit/sync_skills.py   # 把 skill 层装到本机 Agent（默认 ~/workspace/custom-skills）
+git clone <repo> agent-kit          # 1. 拿仓库（capabilities + skills 都在里面）
+cd agent-kit
+python3 sync_skills.py              # 2. 把 skills/ 软链进 Agent 技能目录
+                                    #    默认 ~/workspace/custom-skills，可传目标目录
 ```
+
+原理：Agent 从自己的技能目录发现 SKILL.md，skill 目录是软链，
+解析真实路径往上两级就是仓库根，脚本在 `<仓库根>/capabilities/`。
+只拷 SKILL.md 不拷仓库，skill 会明确报找不到脚本——这是故意的，
+避免 Agent 凭记忆重写一份走样的脚本。
+
+外部依赖（yt-dlp、ffmpeg 等）在各 capability 的 README 里列明，
+脚本启动时自检，缺了会报错说明装什么。
 
 其他代码引用能力时，直接调 CLI 拿 `--json` 输出，或 import 脚本里的函数。

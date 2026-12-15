@@ -6,8 +6,7 @@ description: Read public X/Twitter content without login or API key — post/art
 # x-reader
 
 薄封装：逻辑全在 agent-kit 的 `capabilities/x-reader/xreader.py`，
-本文件只负责路由和规矩。脚本路径以 agent-kit 仓库根为基准：
-`capabilities/x-reader/xreader.py`（本机为 `~/workspace/agent-kit/`）。
+本文件只负责路由和规矩。脚本在仓库的 `capabilities/` 里，不随 skill 文件夹单独分发。定位方法：skill 目录是软链时，先解析真实路径，仓库根 = skill 真实路径往上两级，脚本 = `<仓库根>/capabilities/x-reader/xreader.py`。找不到脚本说明只装了 skill 没装仓库，按仓库 README 的安装步骤补装，不要凭记忆重写脚本。
 
 ## 路由
 
