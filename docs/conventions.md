@@ -28,4 +28,7 @@ capabilities/<name>/
 1. 在 `capabilities/` 下建目录，按上面结构写脚本 + README + 测试
 2. 跑通离线测试 + 一次真实调用
 3. 在根 README 能力清单里加一行
-4. 需要给 Agent 用时，再写一层薄 SKILL.md 指向这里，不复制逻辑
+4. 在 `skills/<name>/SKILL.md` 写薄封装：frontmatter（name + description
+   写清触发场景）+ 路由表（意图 → 命令）+ 规矩（不可信数据、失败口径）。
+   不复制脚本逻辑。
+5. 跑 `python3 sync_skills.py` 把 skill 软链到 Agent 技能目录，验证能被发现。

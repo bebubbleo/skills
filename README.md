@@ -29,11 +29,30 @@ xia 的底层能力仓库。所有可复用的脚本能力收在这里，一处�
 
 待迁移资产的完整盘点见 `docs/inventory.md`，能力目录规范见 `docs/conventions.md`。
 
+## 结构
+
+```
+agent-kit/
+├── capabilities/     # 底层能力：确定性脚本，逻辑都在这里
+│   ├── x-reader/
+│   └── youtube-reader/
+├── skills/           # Skill 层：薄封装，只写路由和规矩，指向 capabilities
+│   ├── x-reader/SKILL.md
+│   └── youtube-reader/SKILL.md
+├── sync_skills.py    # 把 skills/ 软链到 Agent 的技能目录
+└── docs/             # 规范与待迁移盘点
+```
+
+Skill 层不复制逻辑：SKILL.md 只声明什么时候用、调哪条命令、守什么规矩，
+真正的执行永远落到 `capabilities/` 的脚本。这就是 program 化的分工——
+模型负责调度和判断，程序负责确定性执行。
+
 ## 用法
 
 ```bash
 git clone <repo> agent-kit
 python3 agent-kit/capabilities/x-reader/xreader.py read https://x.com/jack/status/20
+python3 agent-kit/sync_skills.py   # 把 skill 层装到本机 Agent（默认 ~/workspace/custom-skills）
 ```
 
 其他代码引用能力时，直接调 CLI 拿 `--json` 输出，或 import 脚本里的函数。
