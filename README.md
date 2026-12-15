@@ -1,4 +1,4 @@
-![skills](assets/banner.svg)
+![skills](assets/banner.png)
 
 <p align="center">
   <a href="https://github.com/bebubbleo/skills/stargazers"><img src="https://img.shields.io/github/stars/bebubbleo/skills?style=flat-square&color=f97316" alt="GitHub stars"></a>
