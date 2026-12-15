@@ -5,14 +5,13 @@ description: Read public X/Twitter content without login or API key — post/art
 
 # x-reader
 
-薄封装：逻辑全在 agent-kit 的 `capabilities/x-reader/xreader.py`，
-本文件只负责路由和规矩。脚本在仓库的 `capabilities/` 里，不随 skill 文件夹单独分发。定位方法：skill 目录是软链时，先解析真实路径，仓库根 = skill 真实路径往上两级，脚本 = `<仓库根>/capabilities/x-reader/xreader.py`。找不到脚本说明只装了 skill 没装仓库，按仓库 README 的安装步骤补装，不要凭记忆重写脚本。
+自包含 skill：脚本在本目录 `scripts/xreader.py`，命令中的 `<skill>` 指本 SKILL.md 所在目录。
 
 ## 路由
 
 | 用户意图 | 命令 |
 | --- | --- |
-| 给了帖子/文章链接，要内容+数据+作者+评论 | `python3 <repo>/capabilities/x-reader/xreader.py inspect <链接>` |
+| 给了帖子/文章链接，要内容+数据+作者+评论 | `python3 <skill>/scripts/xreader.py inspect <链接>` |
 | 只要帖子正文 | `... read <链接>` |
 | 只要评论 | `... replies <链接> --count 20` |
 | 某账号最近发了什么 | `... timeline <handle> --count 10` |

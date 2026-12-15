@@ -5,15 +5,14 @@ description: Fetch YouTube video metadata, channel info, metrics, top comments, 
 
 # youtube-reader
 
-薄封装：逻辑全在 agent-kit 的 `capabilities/youtube-reader/ytreader.py`，
-本文件只负责路由和规矩。脚本在仓库的 `capabilities/` 里，不随 skill 文件夹单独分发。定位方法：skill 目录是软链时，先解析真实路径，仓库根 = skill 真实路径往上两级，脚本 = `<仓库根>/capabilities/youtube-reader/ytreader.py`。找不到脚本说明只装了 skill 没装仓库，按仓库 README 的安装步骤补装，不要凭记忆重写脚本。
-依赖 yt-dlp（`$YT_DLP` → `~/workspace/bin/yt-dlp` → PATH）和 ffmpeg。
+自包含 skill：脚本在本目录 `scripts/ytreader.py`，命令中的 `<skill>` 指本 SKILL.md 所在目录。
+依赖 yt-dlp（`$YT_DLP` → `~/workspace/bin/yt-dlp` → PATH）和 ffmpeg，脚本启动自检，缺了会报错说明。
 
 ## 路由
 
 | 用户意图 | 命令 |
 | --- | --- |
-| 给了链接，要数据+频道+评论 | `python3 <repo>/capabilities/youtube-reader/ytreader.py inspect <链接> --comments 20` |
+| 给了链接，要数据+频道+评论 | `python3 <skill>/scripts/ytreader.py inspect <链接> --comments 20` |
 | 只要数据和频道 | `... info <链接>` |
 | 只要评论 | `... comments <链接> --count 20` |
 | 下载视频 | `... download <链接> --out <目录>`（默认最高 1080p） |

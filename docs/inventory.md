@@ -15,7 +15,7 @@
 
 ## 通道型能力的备忘
 
-- X 读取走 FxEmbed 公开 API（见 `capabilities/x-reader`）。
+- X 读取走 FxEmbed 公开 API（见 `skills/x-reader`）。
   搜索通道时好时坏（2026-12-15 实测 503）；要更强的搜索，
   参考 muse-xkit 的多腿方案（Nitter + 搜索引擎 site:x.com 索引），
   按需再加，不预先堆复杂度。
