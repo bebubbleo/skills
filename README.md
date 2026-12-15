@@ -55,7 +55,9 @@ skill 依赖仓库里的脚本，所以**装的是整个仓库，不是单个 sk
 git clone <repo> agent-kit          # 1. 拿仓库（capabilities + skills 都在里面）
 cd agent-kit
 python3 sync_skills.py              # 2. 把 skills/ 软链进 Agent 技能目录
-                                    #    默认 ~/workspace/custom-skills，可传目标目录
+                                    #    默认 ~/workspace/custom-skills，可传 --target
+python3 sync_skills.py x-reader     #    只装指定的 skill，不装全部
+python3 sync_skills.py --list       #    看有哪些 skill、装了哪些
 ```
 
 原理：Agent 从自己的技能目录发现 SKILL.md，skill 目录是软链，
