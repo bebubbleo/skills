@@ -87,3 +87,15 @@ AI 生图或图库；企业/库 → 程序生成极简。用户没想法时按�
 
 选型：模块/拼装感 → iso；生态/网络感 → orbit；产品清单感 → glass；
 数据/地理 → topo；极客像素 → pixels；深色高级 → aurora+night。
+
+## 知名仓库的设计规律（2026-12-15 调研）
+
+- 头部清一色居中 masthead：Logo → 一句话 → 徽章行 → 导航链接，
+  视觉证明（演示 GIF/截图）紧跟其后、排在文字之前（awesome-readme、
+  markepear 指南、AI 框架 README 拆解一致结论）。
+- 品牌色只用一个强调色，徽章同色系；动态数据用 shields 动态徽章。
+- 吉祥物路线正在流行：Clawd（Claude Code 像素吉祥物）衍生出一堆
+  代码绘制的像素贴纸/桌宠；像素小人物用网格字符串定义、程序渲染，
+  可动画、可换装，成本极低、辨识度极高。
+- 封面练习示例在 assets/previews/famous/（ollama/vite/excalidraw/deno
+  风格练习，非官方图）。

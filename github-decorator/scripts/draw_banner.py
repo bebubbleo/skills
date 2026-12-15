@@ -202,9 +202,59 @@ def layout_pixels(p, items, rng):
     return "".join(cells)
 
 
+
+# Pixel mascot: sprite as code. Each char = one pixel, palette-mapped.
+SPRITE = [
+    "......KKKK......",
+    ".....KAAAAK.....",
+    "....KAAAAAAK....",
+    "...KAAKAAKAAK...",
+    "...KAAAAAAAAK...",
+    "...KAABBBBAK....",
+    "....KAAAAAAK....",
+    "..KKKAAAAAAKKK..",
+    ".KAAKAAAAAAKAAK.",
+    ".KAAKABBBBAKAAK.",
+    "..KKKAAAAAAKKK..",
+    "....KAAKKAAK....",
+    "....KAAK.KAAK...",
+    "...KKK...KKK....",
+]
+
+
+def layout_pixel(p, items, rng):
+    cell = 17
+    ox, oy = 900, 40
+    colors = {"K": p.fg, "A": p.accent, "B": "#ffffff"}
+    px = []
+    for row_i, row in enumerate(SPRITE):
+        for col_i, ch in enumerate(row):
+            if ch in colors:
+                px.append(f'<rect x="{ox + col_i * cell}" y="{oy + row_i * cell}" '
+                          f'width="{cell}" height="{cell}" fill="{colors[ch]}"/>')
+    stars = "".join(
+        f'<rect x="{rng.randint(680,1240)}" y="{rng.randint(20,290)}" '
+        f'width="{rng.choice([6,9,12])}" height="{rng.choice([6,9,12])}" '
+        f'fill="{p.accent if rng.random() < .4 else p.soft}"/>'
+        for _ in range(26))
+    ground = "".join(
+        f'<rect x="{700 + i * 34}" y="292" width="26" height="8" '
+        f'fill="{p.soft if i % 2 else p.accent}" opacity=".8"/>'
+        for i in range(16))
+    bubble = ""
+    if items:
+        bubble = (f'<rect x="706" y="52" width="{26 + len(items[0]) * 11}" height="42" rx="12" '
+                  f'fill="{p.fg}"/>'
+                  f'<polygon points="760,94 776,94 766,112" fill="{p.fg}"/>'
+                  f'<text x="720" y="80" font-family="{MONO}" font-size="17" '
+                  f'fill="{p.bg}">{html.escape(items[0])}</text>')
+    return stars + "".join(px) + ground + bubble
+
+
 LAYOUTS = {"iso": layout_iso, "orbit": layout_orbit, "glass": layout_glass,
            "waves": layout_waves, "bauhaus": layout_bauhaus,
-           "aurora": layout_aurora, "topo": layout_topo, "pixels": layout_pixels}
+           "aurora": layout_aurora, "topo": layout_topo, "pixels": layout_pixels,
+           "pixel-mascot": layout_pixel}
 
 
 def draw(title, tagline, layout, palette, items, seed=7):
